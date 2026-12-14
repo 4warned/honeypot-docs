@@ -1,5 +1,11 @@
 document.addEventListener("DOMContentLoaded", function () {
-  document.querySelectorAll("pre code.language-mermaid, code.mermaid").forEach(function (el) {
+  // highlight.js may already have replaced language-mermaid with a guessed language.
+  var diagram = /^\s*(sequenceDiagram|flowchart|graph|classDiagram|stateDiagram)/;
+  document.querySelectorAll("pre code").forEach(function (el) {
+    if (!el.classList.contains("language-mermaid") && !el.classList.contains("mermaid") &&
+        !diagram.test(el.textContent)) {
+      return;
+    }
     var pre = el.closest("pre") || el.parentElement;
     var div = document.createElement("div");
     div.className = "mermaid";

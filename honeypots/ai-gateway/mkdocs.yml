@@ -11,7 +11,8 @@ theme:
   name: readthedocs
 
 markdown_extensions:
-  - codehilite
+  - codehilite:
+      use_pygments: false
   - admonition
   - attr_list
   - tables

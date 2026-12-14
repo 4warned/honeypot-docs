@@ -138,6 +138,10 @@ curl -s http://localhost:3000/ | head -c 300; echo
 curl -s http://localhost:11434/api/tags | head -c 300; echo
 ```
 
+These requests are reported to STINGAR like any other. The container's own
+healthcheck, which calls `/health/liveliness` from inside the container, is not
+reported.
+
 A benign MCP handshake, which STINGAR records as an `mcp_initialize` event:
 
 ```bash

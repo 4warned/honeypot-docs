@@ -1,0 +1,46 @@
+site_name: AI Gateway Honeypot
+site_description: Bait AI platform (LiteLLM, MCP, Ollama) for detecting agentic and swarm attacks
+site_author: STINGAR Team
+site_url: https://honeypot-docs.readthedocs.io/projects/hp-ai-gateway/en/latest/
+
+docs_dir: docs
+
+copyright: Copyright 2026 STINGAR Team
+
+theme:
+  name: readthedocs
+
+markdown_extensions:
+  - codehilite:
+      use_pygments: false
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - fenced_code
+  - md_in_html
+
+plugins:
+  - search
+
+extra_javascript:
+  - javascripts/mermaid.min.js
+  - javascripts/mermaid-init.js
+
+nav:
+  - Home: index.md
+  - Getting Started:
+    - Introduction: index.md
+    - Installation: installation.md
+  - Configuration:
+    - Configuration Guide: configuration.md
+  - Usage:
+    - Running: running.md
+    - Detection Signals: signals.md
+    - STINGAR Event Reference: stingar-fields.md
+  - Architecture:
+    - System Architecture: architecture.md
+  - Troubleshooting:
+    - Common Issues: troubleshooting.md
+  - FAQ: faq.md

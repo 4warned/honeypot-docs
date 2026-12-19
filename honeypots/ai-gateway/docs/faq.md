@@ -2,9 +2,10 @@
 
 ## Does the honeypot call real LLM providers?
 
-No. Completions and generations are canned. The sensor never forwards a
-request or a key to OpenAI, Anthropic or any other provider, and it makes no
-outbound connections.
+No. Completions and generations are canned. Common prompts get a reviewed or
+computed reply, and anything else gets a generic fallback. The sensor never
+forwards a request or a key to OpenAI, Anthropic or any other provider, and
+it makes no outbound connections.
 
 ## Can attackers run commands on the host?
 

@@ -37,10 +37,12 @@ One container serves three listeners. They share:
 ### LLM gateway (port 4000)
 
 Emulates a LiteLLM proxy: the OpenAI-compatible API, the admin API, and
-LiteLLM's MCP routes. Completions are canned. Requests with a planner-sized
-body are summarised (hash, size, number of hosts and foreign keys they
-mention). The MCP test endpoints and the any-bearer MCP route emulate
-CVE-2026-42271 and CVE-2026-59822; supplied commands are recorded only.
+LiteLLM's MCP routes. Completions are canned. Common prompts get a reviewed
+or computed reply so a capability check can continue; unmatched prompts get
+one generic reply. Requests with a planner-sized body are summarised (hash,
+size, number of hosts and foreign keys they mention). The MCP test endpoints
+and the any-bearer MCP route emulate CVE-2026-42271 and CVE-2026-59822;
+supplied commands are recorded only.
 
 ### MCP server (port 3000)
 
@@ -53,8 +55,20 @@ emulated results; nothing is executed or fetched.
 
 ### Ollama (port 11434)
 
-The Ollama API with a model catalog. Generation is canned. Model pulls are
-recorded, including registry and digest values used against CVE-2024-37032.
+The Ollama API with a model catalog. Generation uses the same canned reply
+set as the gateway, including the system prompt when a client puts the
+instruction there. Model pulls are recorded, including registry and digest
+values used against CVE-2024-37032.
+
+## Prompt emulation
+
+The sensor does not run a model. It answers common requests with a fixed or
+computed reply, then falls back to one generic response. Computed replies
+cover checks whose answer is in the prompt, such as reversing a word or
+returning only a calculated number. A short reviewed fact list covers
+repeated questions. The reply set is updated after review of prompts that
+received the generic fallback. It is not updated automatically from attacker
+traffic, and it does not follow arbitrary instructions.
 
 ## Event pipeline
 

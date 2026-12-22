@@ -2,9 +2,10 @@
 
 ## Does the honeypot call real LLM providers?
 
-No. Completions and generations are canned. The sensor never forwards a
-request or a key to OpenAI, Anthropic or any other provider, and it makes no
-outbound connections.
+No. Completions and generations are canned. Common prompts get a reviewed or
+computed reply, and anything else gets a generic fallback. The sensor never
+forwards a request or a key to OpenAI, Anthropic or any other provider, and
+it makes no outbound connections.
 
 ## Can attackers run commands on the host?
 
@@ -32,9 +33,12 @@ id and a SHA-256 of the token, never the token.
 
 ## Should every sensor use the same `HONEYNET_CANARY_KEY`?
 
-Yes, within one honeynet. That is how a key planted on one sensor is
-recognised when it is used on another. Keep it secret; anyone with the key
-could forge canaries.
+Yes, within one STINGAR fleet. Each sensor still mints its own bait
+credentials. The shared signing secret lets any sensor recognise a canary
+issued by another sensor, which produces `cross_sensor_canary` when that
+bait is used elsewhere in the fleet. Keep the secret in `stingar-hp.env`.
+The published image is public, and anyone with the key could forge
+canaries. See [Installation, Step 4](installation.md#step-4-set-the-honeynet-canary-key).
 
 ## Why does a value in STINGAR start with an apostrophe?
 

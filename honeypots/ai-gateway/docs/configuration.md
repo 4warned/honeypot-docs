@@ -35,7 +35,7 @@ Configuration reference for the AI Gateway honeypot (`4warned/hp-ai-gateway`).
 | `FLUENTD_HOST` | STINGAR server IP or hostname |
 | `FLUENTD_PORT` | STINGAR Fluent forward port (default `24224`) |
 | `FLUENTD_KEY` | Fluent forward shared key (from STINGAR admin) |
-| `HONEYNET_CANARY_KEY` | Secret shared by every sensor in your honeynet. Canaries issued by one sensor are recognised by the others, which is what produces `cross_sensor_canary`. Without it, canaries only verify within one sensor process, and restarts invalidate them |
+| `HONEYNET_CANARY_KEY` | Signing secret shared by every AI Gateway sensor in your STINGAR fleet. Keep it in `stingar-hp.env`. Canaries issued by one sensor are recognised by the others, which is what produces `cross_sensor_canary`. Without it, canaries only verify within one sensor process, and restarts invalidate them. See [Installation, Step 4](installation.md#step-4-set-the-honeynet-canary-key) |
 
 ## Decoy Identity
 

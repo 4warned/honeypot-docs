@@ -7,10 +7,17 @@ Deploy the AI Gateway honeypot (`4warned/hp-ai-gateway`).
 - **Docker**: Docker 20.10+ and Docker Compose 2.0+
 - **Network access**: inbound TCP 4000, 3000 and 11434 from the internet
 - **STINGAR**: a registered sensor identity (`stingar-hp.env` credentials)
+- **Honeynet canary key**: one `HONEYNET_CANARY_KEY` shared by every AI
+  Gateway sensor in this STINGAR fleet (see [Step 4](#step-4-set-the-honeynet-canary-key))
 - **Host firewall** (recommended): the ability to drop outbound traffic from
   the honeypot container (see [Egress](#egress))
 
 ## Deployment
+
+A regular STINGAR honeypot needs Docker, a compose file, and the sensor
+credentials in `stingar-hp.env`. The AI Gateway has one extra setup step:
+set the shared canary signing key in that same file before the containers
+start.
 
 ### Step 1: Create a deployment directory
 
@@ -103,27 +110,51 @@ TAGS=ai-gateway,agentic,litellm,mcp,ollama
 FLUENTD_HOST=<stingar-server-ip>
 FLUENTD_PORT=24224
 FLUENTD_KEY=<shared-key>
+```
+
+### Step 4: Set the honeynet canary key
+
+This step is required for the AI Gateway and is additional to a regular
+STINGAR honeypot deployment. Add the fleet signing secret to the same
+`stingar-hp.env` file:
+
+```bash
 HONEYNET_CANARY_KEY=<long-random-secret-shared-by-your-sensors>
 ```
 
-Generate a canary key once and reuse it on every sensor in the honeynet:
+Generate the key once for the fleet, then copy that same value onto every
+AI Gateway sensor:
 
 ```bash
 openssl rand -hex 32
 ```
 
-Keep `HONEYNET_CANARY_KEY` in `stingar-hp.env` only. A value set under
-`environment:` in `docker-compose.yml` takes precedence over `env_file`, and an
-empty one there would disable cross-sensor canary checks.
+If the fleet already has a key, reuse it. A new key on one sensor would
+split that sensor off from the rest of the fleet.
 
-### Step 4: Deploy
+Each sensor still mints its own bait credentials for the session that reads
+them. The shared secret is what lets any sensor in the fleet recognise a
+canary issued by another sensor. When an agent takes a key from one sensor
+and presents it on another, the second sensor raises `cross_sensor_canary`.
+STINGAR can then follow that canary id across the fleet. The same secret
+also keeps previously issued canaries recognisable after a container
+restart.
+
+Keep `HONEYNET_CANARY_KEY` in `stingar-hp.env` only. The published image
+is public, so a signing secret baked into the image or the honeypot source
+would be readable by anyone who pulls it. Anyone who holds the secret can
+forge canaries. A value set under `environment:` in `docker-compose.yml`
+takes precedence over `env_file`, and an empty value there disables
+cross-sensor canary checks.
+
+### Step 5: Deploy
 
 ```bash
 docker compose pull
 docker compose up -d
 ```
 
-### Step 5: Verify
+### Step 6: Verify
 
 ```bash
 docker compose ps
@@ -136,6 +167,17 @@ curl -s http://localhost:3000/ | head -c 300; echo
 
 # Ollama model catalog
 curl -s http://localhost:11434/api/tags | head -c 300; echo
+```
+
+These requests are reported to STINGAR like any other. The container's own
+healthcheck, which calls `/health/liveliness` from inside the container, is not
+reported.
+
+Confirm the sensor loaded the fleet canary key. This command should print
+nothing:
+
+```bash
+docker compose logs ai-gateway | grep 'HONEYNET_CANARY_KEY not set'
 ```
 
 A benign MCP handshake, which STINGAR records as an `mcp_initialize` event:
@@ -176,6 +218,9 @@ ports:
 The container ports must stay the same.
 
 ## Upgrading
+
+Confirm `stingar-hp.env` still contains the fleet `HONEYNET_CANARY_KEY`,
+then pull and recreate the containers so the sensor reads the file:
 
 ```bash
 docker compose pull

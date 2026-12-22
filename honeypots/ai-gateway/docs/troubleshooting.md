@@ -51,8 +51,10 @@ honeypot type, the other honeypot fixed its type earlier that day.
 
 The sensor falls back to a random per-process key. Canaries still work within
 this sensor until it restarts, but `cross_sensor_canary` cannot fire. Set the
-same `HONEYNET_CANARY_KEY` in `stingar-hp.env` on every sensor, and do not
-also define it under `environment:` in `docker-compose.yml`.
+same `HONEYNET_CANARY_KEY` in `stingar-hp.env` on every sensor, keep that
+value out of the image and the compose `environment:` block, and recreate
+the container. See
+[Installation, Step 4](installation.md#step-4-set-the-honeynet-canary-key).
 
 ## Every event shows the same source address
 

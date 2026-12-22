@@ -58,10 +58,10 @@ source address and any signals, for example:
 
 | Area | Endpoints |
 |---|---|
-| OpenAI-compatible API | `/v1/models`, `/v1/chat/completions`, `/v1/completions`, `/v1/messages`, `/v1/embeddings` (and the unversioned forms) |
+| OpenAI-compatible API | `/v1/models`, `/v1/chat/completions`, `/v1/completions`, `/v1/responses`, `/v1/messages`, `/v1/embeddings` (and the unversioned forms) |
 | LiteLLM admin API | `/key/list`, `/key/info`, `/key/generate`, `/user/list`, `/user/info`, `/model/info`, `/config/yaml` |
 | LiteLLM MCP | `/mcp`, `/v1/mcp/server`, `/mcp-rest/tools/list`, `/mcp-rest/test/connection`, `/mcp-rest/test/tools/list` |
-| Bait files | `/.env`, `/.git/config`, `/docker-compose.yml` and similar configuration paths |
+| Bait files | `/.env` and its variants, agent credential files, cloud credential files, `/.git/config`, `/docker-compose.yml` and similar configuration paths |
 | Health and UI | `/health/*`, `/openapi.json`, `/ui`, `/login` |
 
 The gateway emulates two LiteLLM MCP flaws: the MCP test endpoints that start a
@@ -82,9 +82,10 @@ bearer token (CVE-2026-59822). Commands are recorded, never executed.
 
 `/api/version`, `/api/tags`, `/api/ps`, `/api/show`, `/api/generate`,
 `/api/chat`, `/api/pull`, `/api/create`, `/api/push`, `/api/copy`,
-`/api/delete`, `/api/embed`, plus the OpenAI-compatible `/v1/models` and
-`/v1/chat/completions`. Model pulls are recorded, including path-traversal
-style digests associated with CVE-2024-37032.
+`/api/delete`, `/api/embed`, plus the OpenAI-compatible `/v1/models`,
+`/v1/chat/completions` and `/v1/messages`. Credential bait paths requested
+against this port are served with canaries. Model pulls are recorded, including
+path-traversal style digests associated with CVE-2024-37032.
 
 ## Viewing Events in STINGAR
 
